@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Dither</title>
+<meta name="dither-build" content="{{BUILD}}">
+<meta name="apple-mobile-web-app-title" content="Dither">
+<meta name="description" content="Draw in dots. An endless black-and-white canvas for Apple Pencil.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dither">
+<meta property="og:description" content="Draw in dots. An endless black-and-white canvas for Apple Pencil.">
+<meta property="og:url" content="{{PAGE_URL}}">
+<meta property="og:image" content="{{SHARE_IMAGE}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A dotted sphere beside the word Dither">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{SHARE_IMAGE}}">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="splash" role="img" aria-label="Dither"><canvas id="splashArt"></canvas></div>
+<canvas id="canvas"></canvas>
+<div id="cursor"></div>
+
+<div id="topLeft" class="panel">
+  <button class="text-button" id="galleryButton">Gallery</button>
+  <div class="divider"></div>
+  <div id="title" title="Rename"></div>
+  <button class="icon-button" id="exportButton" title="Export picture" aria-label="Export picture">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M7.5 8L12 3.5 16.5 8"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>
+  </button>
+</div>
+
+<div id="shapes" class="panel" aria-label="Shapes">
+  <button class="icon-button shape active" id="shapeFree" data-shape="free" title="Freehand (F)" aria-label="Freehand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c2-6 4-8 6-4s4 4 6-2 3-4 4-3"/></svg>
+  </button>
+  <button class="icon-button shape" id="shapeLine" data-shape="line" title="Line (L)" aria-label="Line">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/></svg>
+  </button>
+  <button class="icon-button shape" id="shapeRect" data-shape="rect" title="Rectangle (R)" aria-label="Rectangle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+  </button>
+  <button class="icon-button shape" id="shapeEllipse" data-shape="ellipse" title="Ellipse (O)" aria-label="Ellipse">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg>
+  </button>
+  <button class="icon-button shape" id="shapeTriangle" data-shape="triangle" title="Triangle (T)" aria-label="Triangle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L20 19H4z"/></svg>
+  </button>
+  <div class="divider"></div>
+  <button class="icon-button active" id="outlineButton" title="Outline" aria-label="Outline">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+  </button>
+  <button class="icon-button" id="fillButton" title="Filled" aria-label="Filled">
+    <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<div id="topRight" class="panel">
+  <button class="icon-button" id="styleButton" title="Texture and colour" aria-label="Texture and colour" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" stroke="none"/><path d="M18.5 3v5M16 5.5h5"/><path d="M3.5 16.5l4 4M7.5 16.5l-4 4"/><path d="M15.5 13.2l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4" fill="currentColor"/><path d="M15.5 13.2l-1.4 3.4-3.4 1.4 3.4 1.4 1.4 3.4" fill="currentColor"/><path d="M12 9.5v5M9.5 12h5" opacity="0.5"/></svg>
+  </button>
+  <div class="divider"></div>
+  <button class="icon-button active" id="brushButton" title="Brush (B)" aria-label="Brush">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6.1l3.4 3.4"/></svg>
+  </button>
+  <button class="icon-button" id="blendButton" title="Blender (S)" aria-label="Blender">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.2 4 6 7.1 6 10.6a6 6 0 0 1-12 0c0-3.5 2.8-6.6 6-10.6z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg>
+  </button>
+  <button class="icon-button" id="eraserButton" title="Eraser (E)" aria-label="Eraser">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20H20"/><path d="M4.4 14.6l9.2-9.2a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H8.5l-4.1-4.1a1 1 0 0 1 0-1.3z"/><path d="M9 10l5 5"/></svg>
+  </button>
+  <div class="divider"></div>
+  <button class="icon-button" id="undoButton" title="Undo (two-finger tap)" aria-label="Undo" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+  </button>
+  <button class="icon-button" id="redoButton" title="Redo (three-finger tap)" aria-label="Redo" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+  </button>
+</div>
+
+<div id="side" class="panel">
+  <div class="side-icon" title="Density" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="4" height="4" rx="1"/><rect x="11" y="3" width="4" height="4" rx="1"/><rect x="7" y="7" width="4" height="4" rx="1"/><rect x="15" y="7" width="4" height="4" rx="1"/><rect x="3" y="11" width="4" height="4" rx="1"/><rect x="11" y="11" width="4" height="4" rx="1"/><rect x="19" y="11" width="2" height="4" rx="1"/><rect x="7" y="15" width="4" height="4" rx="1"/><rect x="15" y="15" width="4" height="4" rx="1"/><rect x="3" y="19" width="4" height="2" rx="1"/><rect x="11" y="19" width="4" height="2" rx="1"/></svg>
+  </div>
+  <div class="slider" id="densitySlider" title="Density" aria-label="Density" role="slider">
+    <canvas class="track-art" id="densityArt"></canvas>
+    <div class="thumb"></div>
+  </div>
+  <div class="divider-h"></div>
+  <div class="slider" id="sizeSlider" title="Size" aria-label="Size" role="slider">
+    <div class="fill"></div>
+    <div class="thumb"></div>
+  </div>
+  <div class="side-icon" title="Size" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="16" r="2.5"/><circle cx="15.5" cy="10.5" r="5.5"/></svg>
+  </div>
+</div>
+
+<div id="stylePanel" class="panel" role="dialog" aria-label="Texture and colour" hidden>
+  <div class="style-label">Texture</div>
+  <div class="textures" id="textureChoice" role="radiogroup" aria-label="Texture">
+    <button type="button" data-texture="dots" role="radio"><canvas></canvas><span>Dots</span></button>
+    <button type="button" data-texture="glyphs" role="radio"><canvas></canvas><span>Glyphs</span></button>
+    <button type="button" data-texture="grid" role="radio"><canvas></canvas><span>Grid</span></button>
+  </div>
+  <div class="style-label">Dot colour</div>
+  <div class="swatches" id="inkChoice" role="radiogroup" aria-label="Dot colour"></div>
+  <div class="style-label">Paper colour</div>
+  <div class="swatches" id="paperChoice" role="radiogroup" aria-label="Paper colour"></div>
+</div>
+
+<div id="preview" class="panel">
+  <canvas id="previewArt" width="70" height="70"></canvas>
+  <div class="readout" id="readout"></div>
+</div>
+
+<div id="zoom" class="panel"></div>
+
+<div id="newDialog" role="dialog" aria-modal="true" aria-labelledby="newDialogTitle">
+  <form class="dialog" id="newForm" autocomplete="off">
+    <h2 id="newDialogTitle">New drawing</h2>
+    <label class="field-label" for="newName">Name</label>
+    <input class="text-input" id="newName" type="text" maxlength="80">
+    <div class="field-label" style="margin-top:20px">Canvas size</div>
+    <div class="sizes" id="sizes"></div>
+    <div class="custom-row" id="customRow">
+      <input class="text-input" id="customW" type="number" inputmode="numeric" min="16" max="8000" value="1000" aria-label="Width">
+      <span>by</span>
+      <input class="text-input" id="customH" type="number" inputmode="numeric" min="16" max="8000" value="1000" aria-label="Height">
+      <span>pixels</span>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="plain-button" id="newCancel">Cancel</button>
+      <button type="submit" class="solid-button" id="newCreate">Create drawing</button>
+    </div>
+  </form>
+</div>
+
+<div id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="dialog">
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="settings-label">Appearance</div>
+    <div class="segmented" id="themeChoice" role="radiogroup" aria-label="Appearance">
+      <button type="button" data-theme-choice="light" role="radio">Light</button>
+      <button type="button" data-theme-choice="dark" role="radio">Dark</button>
+      <button type="button" data-theme-choice="auto" role="radio">Match iPad</button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Pencil pressure</div>
+        <div class="setting-help">Press harder for denser marks</div>
+      </div>
+      <button type="button" class="switch" id="pressureSwitch" role="switch" aria-label="Pencil pressure"></button>
+    </div>
+    <div class="setting-row">
+      <div class="setting-text">
+        <div class="setting-name">Tap to undo</div>
+        <div class="setting-help">Two fingers to undo, three to redo</div>
+      </div>
+      <button type="button" class="switch" id="tapUndoSwitch" role="switch" aria-label="Tap to undo"></button>
+    </div>
+    <div class="dialog-actions settings-footer">
+      <span class="app-version" id="appVersion"></span>
+      <button type="button" class="solid-button" id="settingsDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="renameDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <form class="dialog" id="renameForm" autocomplete="off">
+    <h2 id="renameTitle">Rename drawing</h2>
+    <label class="field-label" for="renameName">Name</label>
+    <input class="text-input" id="renameName" type="text" maxlength="80">
+    <div class="dialog-actions">
+      <button type="button" class="plain-button" id="renameCancel">Cancel</button>
+      <button type="submit" class="solid-button" id="renameSave">Rename</button>
+    </div>
+  </form>
+</div>
+
+<div id="deleteDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="dialog">
+    <h2 id="deleteTitle">Delete drawing?</h2>
+    <p class="dialog-text" id="deleteText"></p>
+    <div class="dialog-actions">
+      <button type="button" class="plain-button" id="deleteCancel">Cancel</button>
+      <button type="button" class="solid-button" id="deleteConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="cardMenu" class="panel card-menu" role="menu" hidden>
+  <button type="button" role="menuitem" id="cardRename">Rename</button>
+  <button type="button" role="menuitem" id="cardDelete">Delete</button>
+</div>
+
+<div id="exportDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="dialog">
+    <h2 id="exportTitle">Export picture</h2>
+    <div class="settings-label">Size</div>
+    <div class="segmented" id="exportScale" role="radiogroup" aria-label="Size">
+      <button type="button" data-scale="1" role="radio">Actual</button>
+      <button type="button" data-scale="2" role="radio">2×</button>
+      <button type="button" data-scale="4" role="radio">4×</button>
+    </div>
+    <p class="export-dims" id="exportDims"></p>
+    <div class="settings-label">Colours</div>
+    <div class="segmented" id="exportColours" role="radiogroup" aria-label="Colours">
+      <button type="button" data-colours="light" role="radio">Black on white</button>
+      <button type="button" data-colours="dark" role="radio">White on black</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="plain-button" id="exportCancel">Cancel</button>
+      <button type="button" class="solid-button" id="exportSave">Save picture</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="panel" role="status" aria-live="polite"></div>
+
+<div id="gallery">
+  <div class="gallery-head">
+    <h1>Gallery</h1>
+    <div class="gallery-actions">
+      <button class="icon-button" id="settingsButton" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="solid-button" id="newButton">New drawing</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="gallery-empty" id="galleryEmpty" hidden>
+    <p class="gallery-empty-title">No drawings yet</p>
+    <p class="gallery-empty-help">Start one and it saves itself as you draw.</p>
+    <button class="solid-button" id="emptyNewButton">New drawing</button>
+  </div>
+</div>
+
+<script src="/static/dither.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
